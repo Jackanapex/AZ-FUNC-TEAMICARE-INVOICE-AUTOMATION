@@ -627,7 +627,7 @@ def convert_splose_invoice_to_myob_invoice(access_token: str, business_id:str, s
                     "Account": {
                         "UID": os.environ.get("myob_service_income_account_uid","")
                     },
-                    "UnitOfMeasure" : "Hours",
+                    "UnitOfMeasure" : invoiceItem.get('unit') or 'Hours',
                     "UnitCount" : invoiceItem.get('quantity', 1),
                     "UnitPrice" : invoiceItem.get('unitPrice', 0.00),
                     "Job": None,
@@ -644,7 +644,7 @@ def convert_splose_invoice_to_myob_invoice(access_token: str, business_id:str, s
                     "Account": {
                         "UID": os.environ.get("myob_service_income_account_uid","")
                     },
-                    "UnitOfMeasure" : "Hours",
+                    "UnitOfMeasure" : invoiceItem.get('unit') or 'Hours',
                     "UnitCount" : invoiceItem.get('quantity', 1),
                     "UnitPrice" : invoiceItem.get('unitPrice', 0.00),
                     "Job": None,
@@ -661,7 +661,7 @@ def convert_splose_invoice_to_myob_invoice(access_token: str, business_id:str, s
                     "Account": {
                         "UID": os.environ.get("myob_service_income_account_uid","")
                     },
-                    "UnitOfMeasure" : "Hours",
+                    "UnitOfMeasure" : invoiceItem.get('unit') or 'Hours',
                     "UnitCount" : invoiceItem.get('quantity', 1),
                     "UnitPrice" : invoiceItem.get('unitPrice', 0.00),
                     "Job": None,
@@ -678,7 +678,7 @@ def convert_splose_invoice_to_myob_invoice(access_token: str, business_id:str, s
                     "Account": {
                         "UID": os.environ.get("myob_service_income_account_uid","")
                     },
-                    "UnitOfMeasure" : "Hours",
+                    "UnitOfMeasure" : invoiceItem.get('unit') or 'Hours',
                     "UnitCount" : invoiceItem.get('quantity', 1),
                     "UnitPrice" : invoiceItem.get('unitPrice', 0.00),
                     "Job": None,

@@ -222,6 +222,24 @@ def test_update_invoices_with_payment_gaps(entry):
     assert(isinstance(updated_invoices, list))
     assert(len(updated_invoices) >= 0)
 
+def test_add_support_item_units_to_invoices(entry):
+    with open('tests/data/invoice_list_for_test.json', 'r', encoding='utf-8') as f:
+        input_json = json.load(f)
+    invoice_list = input_json['data']
+    assert(isinstance(invoice_list, list))
+    updated_invoices = entry.splose_api_modules.add_support_item_units_to_invoices(invoice_list)
+    assert(isinstance(updated_invoices, list))
+    assert(len(updated_invoices) == len(invoice_list))
+    for invoice in updated_invoices:
+        for item in invoice.get('invoiceItems', []) or []:
+            if (item.get('type', '') or '') == 'supportItem':
+                assert('unit' in item)
+    now = datetime.datetime.now()
+    output_filename = f"tests/data/__expected_splose_invoices_with_support_item_units_{now.strftime('%Y%m%d_%H%M%S')}.json"
+    with open(output_filename, 'w', encoding='utf-8') as f:
+        json.dump(updated_invoices, f, ensure_ascii=False, indent=4)
+    print(json.dumps(updated_invoices, ensure_ascii=False, indent=2))
+
 def test_example_case(entry):
     """ This example shows how test case works. """
     # Construct a mock HTTP request.

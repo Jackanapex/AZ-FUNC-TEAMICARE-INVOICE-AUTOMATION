@@ -11,10 +11,12 @@ from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_t
     wait=wait_fixed(20),
     retry=retry_if_exception_type(Exception)
 )
-def list_objects_from_splose(base_url: str, this_url: str, secret: str, accumulated_object_list = [], params = None) -> requests.Response:
+def list_objects_from_splose(base_url: str, this_url: str, secret: str, accumulated_object_list = None, params = None) -> requests.Response:
     """
     Query data from the Splose API endpoint.
     """
+    if accumulated_object_list is None:
+        accumulated_object_list = []
     header_with_bearer_token_auth = {
         'Authorization': 'Bearer ' + secret,
         'Content-Type': 'application/json'
@@ -205,6 +207,25 @@ def filter_for_ndia_managed_invoices(invoice_list: list) -> list:
     """
     filtered_invoices = [invoice for invoice in invoice_list if ((invoice.get('patient_ndisInfo', {}) or {}).get('fundManagement', '') or '').upper() == 'NDIA-MANAGED']
     return filtered_invoices
+
+def add_support_item_units_to_invoices(invoice_list: list) -> list:
+    """
+    Map support items from Splose to invoice items of type 'supportItem' by joining
+    invoiceItem['typeId'] to support_item['id'], and add the 'unit' key/value to each
+    matching invoiceItem.
+    """
+    support_items = list_all_support_items_with_code()
+    support_item_unit_map = {
+        item.get('id'): item.get('unit')
+        for item in support_items
+        if item.get('id') is not None
+    }
+    for invoice in invoice_list:
+        for invoice_item in invoice.get('invoiceItems', []) or []:
+            if (invoice_item.get('type', '') or '') == 'supportItem':
+                invoice_item['unit'] = support_item_unit_map.get(invoice_item.get('typeId'))
+    logging.info(f"Updated {len(invoice_list)} invoices with support item unit information.")
+    return invoice_list
 
 def convert_invoice_list_to_ndia_required_format(invoice_list: list, appointment_list: list, service_list: list, support_item_list: list) -> list:
     result_ndia_invoice_list = []

@@ -271,6 +271,8 @@ def func_filter_splose_invoice_for_myob_import(
     else:
         ndia_invoice_csv = splose_api_modules.create_ndia_invoice_list_csv(ndia_invoice_list)
         outputblobNDIAInvoices.set(ndia_invoice_csv)
+    # Enrich pending_invoices with support item unit information from Splose
+    pending_invoices = splose_api_modules.add_support_item_units_to_invoices(pending_invoices)
     # If above succeeds, set the pending invoices to save into blob outputblobSploseInvoices as a pretty formatted json file for loading to another function later
     # This is to ensure this step is idempotent even when API call fails
     result_json_str = json.dumps(pending_invoices, ensure_ascii=False, indent=4)
